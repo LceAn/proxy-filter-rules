@@ -1,15 +1,31 @@
 # Proxy Filter Rules
 
+> Proxy routing rule sets for Surge and Quantumult X.
+
 [![Validate rules](https://github.com/LceAn/proxy-filter-rules/actions/workflows/validate.yml/badge.svg)](https://github.com/LceAn/proxy-filter-rules/actions/workflows/validate.yml)
-[![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-面向 Surge 和 Quantumult X 的分流规则集合。仓库目前包含 59 个 `.list` 和 5 个上游 `.conf` 文件；使用前请按客户端和文件格式选择规则，不要假定所有文件可跨客户端直接使用。
+English · [简体中文](README.zh-CN.md)
 
-## 使用方式
+A collection of routing rule sets for Surge and Quantumult X, covering AI services, messaging and social apps, streaming, gaming, banks, e-commerce and developer platforms. The repository currently holds 59 `.list` files and 5 upstream `.conf` files. Each file targets a specific client and file format, so choose by client rather than assuming every file works everywhere.
+
+## Features
+
+- **64 rule files, 18,178 active records** in `rules/`, checked by a bundled Python validator and unit tests.
+- **Surge rule sets** for AI, social and messaging, streaming, gaming, finance, e-commerce and developer services.
+- **Seven paired Surge / Quantumult X sets**; the validator confirms both formats describe the same rules after normalising rule-type aliases (`HOST`, `HOST-SUFFIX`, `HOST-KEYWORD` to their `DOMAIN*` equivalents).
+- **Quantumult X ready**: every `.qx.list` file carries the policy field and can be referenced from `filter_remote`.
+- **CDN direct rules** that keep image and media CDN domains out of the proxy, so images in WeChat, DingTalk and similar apps load without a proxy detour.
+- **Attribution preserved**: upstream headers from `blackmatrix7/ios_rule_script` and Sukka's Ruleset (source, update time, license) are kept in the files.
+- **Automated validation** on every push and pull request through GitHub Actions.
+
+## Quick Start
+
+There is nothing to install. Reference a raw file URL in your client configuration and replace `AI` / `WeChat` with policy names defined in your own client.
 
 ### Surge
 
-未带 `.qx` 的自维护规则使用 Surge 规则集格式：
+Files without `.qx` in the name use the Surge rule-set format:
 
 ```ini
 [Rule]
@@ -19,7 +35,7 @@ RULE-SET,https://raw.githubusercontent.com/LceAn/proxy-filter-rules/main/rules/W
 
 ### Quantumult X
 
-明确以 `.qx.list` 结尾的文件包含策略字段，可作为 Quantumult X 远程规则引用：
+Files ending in `.qx.list` include a policy field and can be used as Quantumult X remote rules:
 
 ```ini
 [filter_remote]
@@ -27,9 +43,27 @@ https://raw.githubusercontent.com/LceAn/proxy-filter-rules/main/rules/AI.qx.list
 https://raw.githubusercontent.com/LceAn/proxy-filter-rules/main/rules/WeChat.qx.list, tag=WeChat, enabled=true
 ```
 
-目前维护以下七组成对版本：
+## Usage
 
-| 规则 | Surge | Quantumult X |
+### Rule categories
+
+The `.list` files in `rules/` cover, among others:
+
+- **AI**: `AI.list`, `Claude.list`, `Gemini.list`, `OpenAI.list`
+- **Messaging and social**: `WeChat.list`, `TencentQQ.list`, `DingTalk.list`, `Telegram.list`, `Weibo.list`, `XiaoHongShu.list`, `DouYin.list`, `BaiDuTieBa.list`, `Zhihu.list`, `DouBan.list`, `Twitter.list`, `Facebook.list`, `Instagram.list`
+- **Streaming and music**: `BiliBili.list`, `iQIYI.list`, `Youku.list`, `TencentVideo.list`, `Netflix.list`, `Disney.list`, `YouTube.list`, `Spotify.list`, `NetEaseMusic.list`, `Himalaya.list`
+- **Gaming**: `Steam.list`, `Epic.list`, `PlayStation.list`, `Nintendo.list`, `Xbox.list`
+- **Finance and shopping**: `AliPay.list`, `ChinaBank.list`, `UnionPay.list`, `PayPal.list`, `Taobao.list`, `JingDong.list`, `Pinduoduo.list`
+- **Developer and cloud**: `GitHub.list`, `GitLab.list`, `Docker.list`, `Python.list`, `Microsoft.list`, `Apple.list`, `Google.list`
+- **General and utility**: `China.list`, `115.list`, `Mail.list`, `Kingsoft.list`, `CDN_Direct.list`, `Work_local_filter.list`
+
+Five upstream `.conf` files from Sukka's Ruleset are also kept: `global.conf`, `download.conf`, `reject.conf`, `speedtest.conf` and `telegram.conf`.
+
+### Paired Surge / Quantumult X sets
+
+These seven rule sets exist in both formats:
+
+| Rule set | Surge | Quantumult X |
 | --- | --- | --- |
 | AI | `AI.list` | `AI.qx.list` |
 | CDN direct | `CDN_Direct.list` | `CDN_Direct.qx.list` |
@@ -39,36 +73,57 @@ https://raw.githubusercontent.com/LceAn/proxy-filter-rules/main/rules/WeChat.qx.
 | WeChat | `WeChat.list` | `WeChat.qx.list` |
 | Work local | `Work_local_filter.list` | `Work_local_filter.qx.list` |
 
-其余 `.list` 主要是 Surge 格式或保留的上游格式。其他客户端可能只兼容其中一部分规则类型；本仓库不承诺 Clash、Loon 或 Shadowrocket 的完整兼容性。
+The remaining `.list` files are mainly in Surge format or kept in their upstream format. Other clients may accept only some of the rule types used here; full compatibility with Clash, Loon or Shadowrocket is not promised. Use `.qx.list` files with Quantumult X.
 
-## 校验
+### File formats
 
-提交前运行：
+| Suffix | Format | Example lines |
+| --- | --- | --- |
+| `.list` | Surge rule set: type, value, optional `no-resolve` flag on IP rules | `DOMAIN-SUFFIX,atom.io`; `IP-CIDR,139.178.128.0/18,no-resolve` |
+| `.qx.list` | Quantumult X rule with policy field: type, value, policy, optional `no-resolve` flag on IP rules | `HOST-SUFFIX,001dl.cn,TencentQQ` |
+| `.conf` | Upstream Sukka's Ruleset files kept as published: standard rules, or bare domain entries in `speedtest.conf` | `DOMAIN-SUFFIX,wikisource.org`; `warp.cronon.net` |
+
+Rule types accepted by the validator: `DOMAIN`, `DOMAIN-SUFFIX`, `DOMAIN-KEYWORD`, `DOMAIN-WILDCARD`, `HOST`, `HOST-SUFFIX`, `HOST-KEYWORD`, `IP-CIDR`, `IP-CIDR6`, `IP6-CIDR`, `IP-ASN`, `PROCESS-NAME`, `USER-AGENT`, `URL-REGEX` and `OR`.
+
+## Validation
+
+Run before committing:
 
 ```bash
 python3 scripts/validate_rules.py
 python3 -m unittest discover -s tests -v
 ```
 
-校验器检查 UTF-8、NUL 字节、空字段、未知规则类型、字段数量、CIDR、ASN、同文件重复记录，以及七组成对规则在格式转换后的语义一致性。GitHub Actions 会在 push 和 pull request 时执行相同检查。
+The validator checks UTF-8 decoding and NUL bytes, empty fields and values, unknown rule types, field counts for each format (Surge vs. Quantumult X, and the position of the `no-resolve` flag), domain syntax, CIDR version (IPv4 vs. IPv6) and ASN values, duplicate active lines within a file, and semantic parity of the seven paired sets after alias normalisation. On the current tree it reports `validated 64 files and 18178 active records`; the unit tests cover the validator itself.
 
-## 来源与维护
+GitHub Actions (`.github/workflows/validate.yml`) runs the same unit tests and validation with Python 3.12 on every push and pull request.
 
-- 文件头标注 `blackmatrix7/ios_rule_script` 的规则来自对应上游项目。
-- `rules/*.conf` 来自 Sukka's Ruleset，文件头保留来源、更新时间及 AGPL-3.0 声明。
-- 自维护规则与上游数据可能随服务域名变化；更新时应保留来源说明并通过校验器。
-- `Work_local_filter` 是工作环境专用规则。公开复用前请先确认其中的域名和网段适用于自己的环境。
+## Sources and Maintenance
 
-旧仓库 `quantumultX_filter` 的内容已经迁入本仓库，提交和 SHA-256 证据见 [MIGRATIONS.md](MIGRATIONS.md)。该迁移关系不表示两个仍需并行维护的仓库。
+- `.list` files whose header names `blackmatrix7/ios_rule_script` (51 files) come from that upstream project. The other `.list` files are maintained in this repository; eight of them (`CDN_Direct`, `ChinaBank`, `Taobao`, `TencentQQ` and their `.qx` versions) credit `LceAn` as author in the header.
+- `rules/*.conf` come from Sukka's Ruleset. Their headers keep the source, update time and the AGPL-3.0 notice; `speedtest.conf` also records a local change (a duplicate entry removed on 2026-08-05).
+- Self-maintained rules and upstream data can change as service domains change. When updating, keep the source headers and run the validator.
+- `Work_local_filter` is specific to a work environment. Review the domains and IP ranges before reusing it publicly.
+- The old repository `quantumultX_filter` has been absorbed into this repository; commit and SHA-256 evidence is recorded in [MIGRATIONS.md](MIGRATIONS.md). This migration does not mean two repositories are still maintained in parallel.
 
-## 许可证
+## Project Structure
 
-仓库自有内容使用 [Apache License 2.0](LICENSE)。带独立来源或许可证头的第三方规则继续受各自声明约束，尤其是 `rules/*.conf` 中标注的 AGPL-3.0；根许可证不会覆盖或替代这些上游条款。
+```text
+rules/                          Rule files: 59 .list (Surge / Quantumult X pairs) and 5 upstream .conf
+scripts/validate_rules.py       Rule syntax and pair-parity validator
+tests/test_validate_rules.py    Unit tests for the validator
+.github/workflows/validate.yml  CI: unit tests and repository validation
+MIGRATIONS.md                   Migration record for quantumultX_filter
+CHANGELOG.md                    Changelog
+ROADMAP.md                      Planned work
+```
 
----
+## Documentation
 
-## 文档
+- [CHANGELOG.md](CHANGELOG.md): notable changes.
+- [ROADMAP.md](ROADMAP.md): planned work.
+- [MIGRATIONS.md](MIGRATIONS.md): migration record for the old `quantumultX_filter` repository.
 
-- [CHANGELOG.md](CHANGELOG.md) — 更新日志
-- [ROADMAP.md](ROADMAP.md) — 未来更新计划
-- [MIGRATIONS.md](MIGRATIONS.md) — 规则迁移记录
+## License
+
+The repository's own content is licensed under the [Apache License 2.0](LICENSE). Third-party rules with their own source or license headers remain subject to those terms, in particular the AGPL-3.0 notice in `rules/*.conf`; the root license does not override or replace those upstream terms.
