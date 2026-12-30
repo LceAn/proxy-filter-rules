@@ -53,6 +53,19 @@ class RuleValidatorTests(unittest.TestCase):
         self.write_rule("AI.qx.list", "HOST-SUFFIX,different.example,AI\n")
         self.assert_has_error("paired rules differ for AI")
 
+    def test_new_pair_is_checked_without_a_code_change(self) -> None:
+        self.write_rule("New.list", "DOMAIN,one.example\n")
+        self.write_rule("New.qx.list", "HOST,two.example,Test\n")
+        self.assert_has_error("paired rules differ for New")
+
+    def test_orphan_qx_file_is_reported(self) -> None:
+        self.write_rule("Orphan.qx.list", "HOST,example.org,Test\n")
+        self.assert_has_error("missing paired files for Orphan")
+
+    def test_equivalent_whitespace_is_a_duplicate(self) -> None:
+        self.write_rule("Extra.list", "DOMAIN,one.example\nDOMAIN, one.example\n")
+        self.assert_has_error("duplicate of active line 1")
+
 
 if __name__ == "__main__":
     unittest.main()

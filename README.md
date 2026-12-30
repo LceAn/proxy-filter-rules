@@ -9,6 +9,8 @@ English · [简体中文](README.zh-CN.md)
 
 A collection of routing rule sets for Surge and Quantumult X, covering AI services, messaging and social apps, streaming, gaming, banks, e-commerce and developer platforms. The repository currently holds 59 `.list` files and 5 upstream `.conf` files. Each file targets a specific client and file format, so choose by client rather than assuming every file works everywhere.
 
+The validator checks every new `*.qx.list` against its matching `*.list` automatically. It also requires the seven original pairs and detects duplicate records with different spacing around commas.
+
 ## Features
 
 - **64 rule files, 18,178 active records** in `rules/`, checked by a bundled Python validator and unit tests.

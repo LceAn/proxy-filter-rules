@@ -139,14 +139,14 @@ def _validate_file(path: Path) -> tuple[int, list[str]]:
     is_conf = path.suffix == ".conf"
 
     for line_number, line in active:
-        if line in seen:
+        fields = [field.strip() for field in line.split(",")]
+        key = ",".join(fields)
+        if key in seen:
             errors.append(
-                _error(path, line_number, f"duplicate of active line {seen[line]}")
+                _error(path, line_number, f"duplicate of active line {seen[key]}")
             )
         else:
-            seen[line] = line_number
-
-        fields = [field.strip() for field in line.split(",")]
+            seen[key] = line_number
         if any(not field for field in fields):
             errors.append(_error(path, line_number, "record contains an empty field"))
             continue
@@ -200,7 +200,9 @@ def validate_repository(root: Path) -> ValidationResult:
         records += count
         errors.extend(file_errors)
 
-    for stem in PAIR_STEMS:
+    # Keep required pairs even if both files disappear, and discover new QX sets.
+    discovered = {path.name[:-len(".qx.list")] for path in paths if path.name.endswith(".qx.list")}
+    for stem in sorted(set(PAIR_STEMS) | discovered):
         surge_path = rules_dir / f"{stem}.list"
         qx_path = rules_dir / f"{stem}.qx.list"
         if not surge_path.is_file() or not qx_path.is_file():

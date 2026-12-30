@@ -2,6 +2,12 @@
 
 本文件记录 proxy-filter-rules 的重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [未发布] - 2026-12-31
+
+### 修复
+
+- 新增的 `*.qx.list` 也会自动核对同名规则文件。校验器同时识别逗号两侧空白不同的重复项。
+
 ## [未发布] - 2026-08-30
 
 ### 新增
