@@ -20,6 +20,7 @@ PAIR_STEMS = (
     "TencentQQ",
     "WeChat",
     "Work_local_filter",
+    "AliPay", "Claude", "Gemini", "JingDong", "Pinduoduo", "UnionPay",
 )
 
 TYPE_ALIASES = {
@@ -137,6 +138,9 @@ def _validate_file(path: Path) -> tuple[int, list[str]]:
     seen: dict[str, int] = {}
     is_qx = path.name.endswith(".qx.list")
     is_conf = path.suffix == ".conf"
+    policy = None
+    if not active:
+        errors.append(f"{path}: no active rules")
 
     for line_number, line in active:
         fields = [field.strip() for field in line.split(",")]
@@ -165,6 +169,20 @@ def _validate_file(path: Path) -> tuple[int, list[str]]:
         if count_error:
             errors.append(count_error)
             continue
+
+        if is_qx:
+            # This repository uses one label for a complete remote file.
+            if rule_type == "OR":
+                errors.append(_error(path, line_number, "OR has no supported QX policy layout"))
+                continue
+            label = fields[2]
+            if (not label.isprintable() or label.casefold() == "no-resolve"
+                    or label.startswith(("#", ";"))):
+                errors.append(_error(path, line_number, "invalid policy label"))
+            elif policy is None:
+                policy = label
+            elif label != policy:
+                errors.append(_error(path, line_number, f"policy differs from {policy!r}"))
 
         value = ",".join(fields[1:]) if rule_type == "OR" else fields[1]
         value_error = _validate_value(path, line_number, rule_type, value)

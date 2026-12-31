@@ -7,15 +7,21 @@
 
 English · [简体中文](README.zh-CN.md)
 
-A collection of routing rule sets for Surge and Quantumult X, covering AI services, messaging and social apps, streaming, gaming, banks, e-commerce and developer platforms. The repository currently holds 59 `.list` files and 5 upstream `.conf` files. Each file targets a specific client and file format, so choose by client rather than assuming every file works everywhere.
+A collection of routing rule sets for Surge and Quantumult X, covering AI services, messaging and social apps, streaming, gaming, banks, e-commerce and developer platforms. The repository currently holds 65 `.list` files and 5 upstream `.conf` files. Each file targets a specific client and file format, so choose by client rather than assuming every file works everywhere.
 
-The validator checks every new `*.qx.list` against its matching `*.list` automatically. It also requires the seven original pairs and detects duplicate records with different spacing around commas.
+The validator checks every new `*.qx.list` against its matching `*.list` automatically. It also checks that all thirteen expected pairs exist and detects duplicate records with different spacing around commas.
+
+## Find a rule set
+
+[Open the full catalog](CATALOG.md) for purpose, file format, active record count and policy label. The repository expects one policy per QX file. `no-resolve` is an optional flag in the fourth field on IP rules.
+
+Run `python3 scripts/catalog.py` to check generated files. After editing one of the six domain-only sources, regenerate with `python3 scripts/catalog.py --write` and run `python3 scripts/validate_rules.py`. The generator stops if it encounters an unsupported type.
 
 ## Features
 
-- **64 rule files, 18,178 active records** in `rules/`, checked by a bundled Python validator and unit tests.
+- **70 rule files, 18,483 active records** in `rules/`, checked by a bundled Python validator and unit tests.
 - **Surge rule sets** for AI, social and messaging, streaming, gaming, finance, e-commerce and developer services.
-- **Seven paired Surge / Quantumult X sets**; the validator confirms both formats describe the same rules after normalising rule-type aliases (`HOST`, `HOST-SUFFIX`, `HOST-KEYWORD` to their `DOMAIN*` equivalents).
+- **Thirteen paired Surge / Quantumult X sets**; the validator confirms both formats describe the same rules after normalising rule-type aliases (`HOST`, `HOST-SUFFIX`, `HOST-KEYWORD` to their `DOMAIN*` equivalents).
 - **Quantumult X ready**: every `.qx.list` file carries the policy field and can be referenced from `filter_remote`.
 - **CDN direct rules** that keep image and media CDN domains out of the proxy, so images in WeChat, DingTalk and similar apps load without a proxy detour.
 - **Attribution preserved**: upstream headers from `blackmatrix7/ios_rule_script` and Sukka's Ruleset (source, update time, license) are kept in the files.
@@ -63,7 +69,7 @@ Five upstream `.conf` files from Sukka's Ruleset are also kept: `global.conf`, `
 
 ### Paired Surge / Quantumult X sets
 
-These seven rule sets exist in both formats:
+These thirteen rule sets exist in both formats:
 
 | Rule set | Surge | Quantumult X |
 | --- | --- | --- |
@@ -71,6 +77,12 @@ These seven rule sets exist in both formats:
 | CDN direct | `CDN_Direct.list` | `CDN_Direct.qx.list` |
 | China banks | `ChinaBank.list` | `ChinaBank.qx.list` |
 | Taobao | `Taobao.list` | `Taobao.qx.list` |
+| Alipay | `AliPay.list` | `AliPay.qx.list` |
+| Claude | `Claude.list` | `Claude.qx.list` |
+| Gemini | `Gemini.list` | `Gemini.qx.list` |
+| JD.com | `JingDong.list` | `JingDong.qx.list` |
+| Pinduoduo | `Pinduoduo.list` | `Pinduoduo.qx.list` |
+| UnionPay | `UnionPay.list` | `UnionPay.qx.list` |
 | Tencent QQ | `TencentQQ.list` | `TencentQQ.qx.list` |
 | WeChat | `WeChat.list` | `WeChat.qx.list` |
 | Work local | `Work_local_filter.list` | `Work_local_filter.qx.list` |
@@ -96,13 +108,13 @@ python3 scripts/validate_rules.py
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks UTF-8 decoding and NUL bytes, empty fields and values, unknown rule types, field counts for each format (Surge vs. Quantumult X, and the position of the `no-resolve` flag), domain syntax, CIDR version (IPv4 vs. IPv6) and ASN values, duplicate active lines within a file, and semantic parity of the seven paired sets after alias normalisation. On the current tree it reports `validated 64 files and 18178 active records`; the unit tests cover the validator itself.
+The validator checks UTF-8 decoding and NUL bytes, empty fields and values, unknown rule types, field counts for each format (Surge vs. Quantumult X, and the position of the `no-resolve` flag), domain syntax, CIDR version (IPv4 vs. IPv6) and ASN values, duplicate active lines within a file, and semantic parity of the thirteen paired sets after alias normalisation. On the current tree it reports `validated 70 files and 18483 active records`; the unit tests cover the validator itself.
 
 GitHub Actions (`.github/workflows/validate.yml`) runs the same unit tests and validation with Python 3.12 on every push and pull request.
 
 ## Sources and Maintenance
 
-- `.list` files whose header names `blackmatrix7/ios_rule_script` (51 files) come from that upstream project. The other `.list` files are maintained in this repository; eight of them (`CDN_Direct`, `ChinaBank`, `Taobao`, `TencentQQ` and their `.qx` versions) credit `LceAn` as author in the header.
+- `.list` files whose header names `blackmatrix7/ios_rule_script` (57 headers including six local derivatives) come from that upstream project. The other `.list` files are maintained in this repository; eight of them (`CDN_Direct`, `ChinaBank`, `Taobao`, `TencentQQ` and their `.qx` versions) credit `LceAn` as author in the header.
 - `rules/*.conf` come from Sukka's Ruleset. Their headers keep the source, update time and the AGPL-3.0 notice; `speedtest.conf` also records a local change (a duplicate entry removed on 2026-08-05).
 - Self-maintained rules and upstream data can change as service domains change. When updating, keep the source headers and run the validator.
 - `Work_local_filter` is specific to a work environment. Review the domains and IP ranges before reusing it publicly.
@@ -111,7 +123,7 @@ GitHub Actions (`.github/workflows/validate.yml`) runs the same unit tests and v
 ## Project Structure
 
 ```text
-rules/                          Rule files: 59 .list (Surge / Quantumult X pairs) and 5 upstream .conf
+rules/                          Rule files: 65 .list (Surge / Quantumult X pairs) and 5 upstream .conf
 scripts/validate_rules.py       Rule syntax and pair-parity validator
 tests/test_validate_rules.py    Unit tests for the validator
 .github/workflows/validate.yml  CI: unit tests and repository validation

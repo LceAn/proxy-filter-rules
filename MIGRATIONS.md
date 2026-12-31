@@ -19,3 +19,13 @@
 当前仓库还保留持续演进的 Surge 格式版本和更多规则，因此旧仓库已被完全吸收。旧仓库不在当前 GitHub 账户中，无法执行归档；无需重新创建。
 
 哈希证明的是迁移时内容一致。后续正常更新 `*.qx.list` 时哈希可以变化，不代表迁移失效；旧版本仍可通过上述提交和本地快照追溯。
+
+## 规则维护与衍生文件（2026-12-31）
+
+| 范围 | 更新方式 |
+| --- | --- |
+| 文件头标注上游的源列表及五个 `.conf` | 按需核对上游来源、修订记录和许可证，保留原始注释及本地修订。 |
+| 自维护的列表和配对 | 用同一批差异逐项复核策略、匹配键和可选标志。 |
+| AliPay、Claude、Gemini、JingDong、Pinduoduo、UnionPay | 更新原始 `.list` 后运行 `python3 scripts/catalog.py --write` 生成对应 QX 文件和目录。 |
+
+无计划任务自动替换上游。生成器保留源注释，转换范围限定于三种域名类型。提交前运行 `python3 -m unittest discover -s tests -v` 与 `python3 scripts/validate_rules.py`。
